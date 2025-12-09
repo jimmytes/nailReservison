@@ -1,0 +1,1312 @@
+<!doctype html>
+<html lang="zh-TW">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>美業預約系統</title>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Microsoft JhengHei', 'PingFang TC', sans-serif;
+      background: linear-gradient(135deg, #CB98A4 0%, #84445f 100%);
+      min-height: 100vh;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    .container {
+      width: 100%;
+      height: 100vh;
+      overflow-y: auto;
+      padding-bottom: 80px;
+    }
+
+    /* 首頁樣式 */
+    .home-page {
+      text-align: center;
+      padding: 60px 20px 40px;
+      color: white;
+    }
+
+    .store-title {
+      font-size: 48px;
+      font-weight: bold;
+      margin-bottom: 40px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .social-links {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      margin-bottom: 60px;
+    }
+
+    .social-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 15px 30px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 50px;
+      color: white;
+      text-decoration: none;
+      font-size: 18px;
+      transition: all 0.3s;
+      backdrop-filter: blur(10px);
+    }
+
+    .social-link:hover {
+      background: rgba(255,255,255,0.3);
+      transform: translateY(-2px);
+    }
+
+    /* 導覽列 */
+    .nav-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: #84445f;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+      z-index: 1000;
+      overflow-x: auto;
+      overflow-y: hidden;
+      white-space: nowrap;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .nav-bar::-webkit-scrollbar {
+      height: 3px;
+    }
+
+    .nav-bar::-webkit-scrollbar-thumb {
+      background: #CB98A4;
+      border-radius: 3px;
+    }
+
+    .nav-container {
+      display: inline-flex;
+      min-width: 100%;
+    }
+
+    .nav-item {
+      flex: 0 0 auto;
+      padding: 18px 25px;
+      color: white;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 16px;
+      border-bottom: 3px solid transparent;
+    }
+
+    .nav-item:hover {
+      background: rgba(203, 152, 164, 0.3);
+    }
+
+    .nav-item.active {
+      background: #CB98A4;
+      border-bottom-color: white;
+    }
+
+    /* 頁面內容 */
+    .page {
+      display: none;
+      padding: 80px 20px 40px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .page-title {
+      font-size: 32px;
+      color: white;
+      margin-bottom: 30px;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    .form-card {
+      background: white;
+      border-radius: 20px;
+      padding: 30px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-label {
+      display: block;
+      color: #84445f;
+      font-weight: bold;
+      margin-bottom: 8px;
+      font-size: 16px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 12px 15px;
+      border: 2px solid #CB98A4;
+      border-radius: 10px;
+      font-size: 16px;
+      transition: all 0.3s;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: #84445f;
+      box-shadow: 0 0 0 3px rgba(132, 68, 95, 0.1);
+    }
+
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+    }
+
+    .checkbox-input {
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+      accent-color: #84445f;
+    }
+
+    .radio-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-top: 10px;
+    }
+
+    .radio-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      padding: 8px 15px;
+      background: #f8f8f8;
+      border-radius: 20px;
+      transition: all 0.3s;
+    }
+
+    .radio-label:hover {
+      background: #CB98A4;
+      color: white;
+    }
+
+    .radio-input {
+      accent-color: #84445f;
+      cursor: pointer;
+    }
+
+    .select-input {
+      width: 100%;
+      padding: 12px 15px;
+      border: 2px solid #CB98A4;
+      border-radius: 10px;
+      font-size: 16px;
+      background: white;
+      cursor: pointer;
+    }
+
+    .time-slots {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .time-slot {
+      padding: 12px;
+      background: #CB98A4;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .time-slot:hover:not(:disabled) {
+      background: #84445f;
+      transform: translateY(-2px);
+    }
+
+    .time-slot:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    .time-slot.selected {
+      background: #84445f;
+      box-shadow: 0 0 0 3px rgba(132, 68, 95, 0.3);
+    }
+
+    .alert-box {
+      background: #fff3cd;
+      border: 2px solid #ffc107;
+      border-radius: 10px;
+      padding: 20px;
+      margin: 20px 0;
+      color: #856404;
+    }
+
+    .alert-box h4 {
+      margin-top: 0;
+      color: #84445f;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 15px;
+      background: #84445f;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-top: 20px;
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      background: #6b3650;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(132, 68, 95, 0.3);
+    }
+
+    .submit-btn:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+
+    .price-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+      background: white;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .price-table th {
+      background: #84445f;
+      color: white;
+      padding: 15px;
+      text-align: left;
+      font-weight: bold;
+    }
+
+    .price-table td {
+      padding: 15px;
+      border-bottom: 1px solid #f0f0f0;
+      color: #333;
+    }
+
+    .price-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .info-section {
+      background: white;
+      border-radius: 20px;
+      padding: 30px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      color: #333;
+      line-height: 1.8;
+    }
+
+    .info-section h3 {
+      color: #84445f;
+      margin-top: 0;
+      margin-bottom: 15px;
+      font-size: 20px;
+    }
+
+    .appointment-list {
+      margin-top: 20px;
+    }
+
+    .appointment-item {
+      background: white;
+      border-radius: 15px;
+      padding: 20px;
+      margin-bottom: 15px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .appointment-item h4 {
+      color: #84445f;
+      margin-top: 0;
+      margin-bottom: 10px;
+    }
+
+    .appointment-detail {
+      color: #666;
+      margin: 5px 0;
+      font-size: 14px;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 5px 15px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+      margin-left: 10px;
+    }
+
+    .status-pending {
+      background: #fff3cd;
+      color: #856404;
+    }
+
+    .status-approved {
+      background: #d4edda;
+      color: #155724;
+    }
+
+    .status-rejected {
+      background: #f8d7da;
+      color: #721c24;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .action-btn {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.3s;
+    }
+
+    .approve-btn {
+      background: #28a745;
+      color: white;
+    }
+
+    .approve-btn:hover {
+      background: #218838;
+    }
+
+    .reject-btn {
+      background: #dc3545;
+      color: white;
+    }
+
+    .reject-btn:hover {
+      background: #c82333;
+    }
+
+    .cancel-btn {
+      background: #6c757d;
+      color: white;
+    }
+
+    .cancel-btn:hover {
+      background: #5a6268;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: 2000;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 20px;
+      padding: 30px;
+      max-width: 500px;
+      width: 100%;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    .modal-title {
+      color: #84445f;
+      font-size: 24px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .modal-text {
+      color: #333;
+      line-height: 1.6;
+      margin-bottom: 20px;
+      white-space: pre-wrap;
+    }
+
+    .copy-btn {
+      width: 100%;
+      padding: 12px;
+      background: #CB98A4;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-bottom: 10px;
+      transition: all 0.3s;
+    }
+
+    .copy-btn:hover {
+      background: #84445f;
+    }
+
+    .close-modal-btn {
+      width: 100%;
+      padding: 12px;
+      background: #6c757d;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .close-modal-btn:hover {
+      background: #5a6268;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 20px;
+      color: white;
+      font-size: 18px;
+    }
+
+    @media (max-width: 600px) {
+      .store-title {
+        font-size: 36px;
+      }
+
+      .nav-item {
+        padding: 15px 20px;
+        font-size: 14px;
+      }
+
+      .page-title {
+        font-size: 24px;
+      }
+
+      .time-slots {
+        grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+      }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="container" id="app"><!-- 導覽列 -->
+   <nav class="nav-bar">
+    <div class="nav-container">
+     <div class="nav-item active" onclick="navigateTo('home')">
+      首頁
+     </div>
+     <div class="nav-item" onclick="navigateTo('booking')">
+      我要預約
+     </div>
+     <div class="nav-item" onclick="navigateTo('pricing')">
+      價目表
+     </div>
+     <div class="nav-item" onclick="navigateTo('promotions')">
+      優惠活動
+     </div>
+     <div class="nav-item" onclick="navigateTo('member')">
+      我的會員
+     </div>
+     <div class="nav-item" onclick="navigateTo('admin')">
+      管理後台
+     </div>
+     <div class="nav-item" onclick="navigateTo('notice')">
+      預約須知
+     </div>
+    </div>
+   </nav><!-- 首頁 -->
+   <div id="home" class="page active">
+    <div class="home-page">
+     <h1 class="store-title" id="storeNameDisplay">店家名</h1>
+     <div class="social-links"><a href="https://instagram.com/" target="_blank" rel="noopener noreferrer" class="social-link" id="igLink"> <span>📷</span> <span>Instagram</span> </a> <a href="https://line.me/" target="_blank" rel="noopener noreferrer" class="social-link" id="lineLink"> <span>💬</span> <span>官方 LINE</span> </a>
+     </div>
+    </div>
+   </div><!-- 我要預約 -->
+   <div id="booking" class="page">
+    <h2 class="page-title">我要預約</h2>
+    <form id="bookingForm" class="form-card">
+     <div class="form-group"><label class="form-label">電話號碼 *</label> <input type="tel" id="phone" class="form-input" placeholder="請輸入完整電話號碼" maxlength="10" required>
+     </div>
+     <div id="existingCustomerFields" style="display: none;">
+      <div class="form-group"><label class="form-label">姓名</label> <input type="text" id="existingName" class="form-input" readonly>
+      </div>
+     </div>
+     <div id="newCustomerFields">
+      <div class="form-group"><label class="form-label">姓名 *</label> <input type="text" id="name" class="form-input" placeholder="請輸入姓名" required>
+      </div>
+      <div class="form-group"><label class="form-label">Instagram</label> <input type="text" id="instagram" class="form-input" placeholder="請輸入 IG 帳號">
+      </div>
+      <div class="form-group"><label class="form-label">生日</label>
+       <div style="display: flex; gap: 10px;"><select id="birthMonth" class="select-input"> <option value="">月份</option> <option value="1">1月</option> <option value="2">2月</option> <option value="3">3月</option> <option value="4">4月</option> <option value="5">5月</option> <option value="6">6月</option> <option value="7">7月</option> <option value="8">8月</option> <option value="9">9月</option> <option value="10">10月</option> <option value="11">11月</option> <option value="12">12月</option> </select> <select id="birthDay" class="select-input"> <option value="">日期</option> </select>
+       </div>
+      </div>
+      <div class="checkbox-group"><input type="checkbox" id="afraidOfCats" class="checkbox-input"> <label for="afraidOfCats" class="form-label" style="margin: 0;">怕貓 🐱</label>
+      </div>
+     </div>
+     <div class="form-group"><label class="form-label">預約日期 *</label> <input type="date" id="appointmentDate" class="form-input" required>
+     </div>
+     <div class="form-group"><label class="form-label">預約時間 *</label>
+      <div class="time-slots" id="timeSlots"></div>
+     </div>
+     <div class="form-group"><label class="form-label">手部服務 *</label>
+      <div class="radio-group"><label class="radio-label"> <input type="radio" name="handService" value="無" class="radio-input" checked> <span>無</span> </label> <label class="radio-label"> <input type="radio" name="handService" value="單色" class="radio-input"> <span>單色</span> </label> <label class="radio-label"> <input type="radio" name="handService" value="貓眼" class="radio-input"> <span>貓眼</span> </label> <label class="radio-label"> <input type="radio" name="handService" value="造型" class="radio-input"> <span>造型</span> </label> <label class="radio-label"> <input type="radio" name="handService" value="盲盒" class="radio-input"> <span>盲盒</span> </label> <label class="radio-label"> <input type="radio" name="handService" value="單純基礎保養" class="radio-input"> <span>單純基礎保養</span> </label> <label class="radio-label"> <input type="radio" name="handService" value="純卸甲" class="radio-input"> <span>純卸甲</span> </label> <label class="radio-label"> <input type="radio" name="handService" value="純卸甲（他店）" class="radio-input"> <span>純卸甲（他店）</span> </label>
+      </div>
+     </div>
+     <div id="handOptions">
+      <div class="checkbox-group"><input type="checkbox" id="handRemoveInstore" class="checkbox-input"> <label for="handRemoveInstore" class="form-label" style="margin: 0;">本店卸甲續作</label>
+      </div>
+      <div class="checkbox-group"><input type="checkbox" id="handRemoveExternal" class="checkbox-input"> <label for="handRemoveExternal" class="form-label" style="margin: 0;">他店卸甲續作</label>
+      </div>
+      <div class="form-group"><label class="form-label">延甲（選填）</label> <select id="handExtension" class="select-input"> <option value="">不需要</option> <option value="1-5指">1-5指</option> <option value="6-10指">6-10指</option> </select>
+      </div>
+      <div class="form-group"><label class="form-label">補甲（選填）</label> <select id="handRepair" class="select-input"> <option value="">不需要</option> <option value="1-5指">1-5指</option> <option value="6-10指">6-10指</option> </select>
+      </div>
+     </div>
+     <div class="form-group"><label class="form-label">足部服務 *</label>
+      <div class="radio-group"><label class="radio-label"> <input type="radio" name="footService" value="無" class="radio-input" checked> <span>無</span> </label> <label class="radio-label"> <input type="radio" name="footService" value="單色" class="radio-input"> <span>單色</span> </label> <label class="radio-label"> <input type="radio" name="footService" value="貓眼" class="radio-input"> <span>貓眼</span> </label> <label class="radio-label"> <input type="radio" name="footService" value="造型" class="radio-input"> <span>造型</span> </label> <label class="radio-label"> <input type="radio" name="footService" value="盲盒" class="radio-input"> <span>盲盒</span> </label> <label class="radio-label"> <input type="radio" name="footService" value="單純基礎保養" class="radio-input"> <span>單純基礎保養</span> </label> <label class="radio-label"> <input type="radio" name="footService" value="純卸甲" class="radio-input"> <span>純卸甲</span> </label> <label class="radio-label"> <input type="radio" name="footService" value="純卸甲（他店）" class="radio-input"> <span>純卸甲（他店）</span> </label>
+      </div>
+     </div>
+     <div id="footOptions">
+      <div class="checkbox-group"><input type="checkbox" id="footAddCallus" class="checkbox-input"> <label for="footAddCallus" class="form-label" style="margin: 0;">加購去繭</label>
+      </div>
+      <div class="checkbox-group"><input type="checkbox" id="footRemoveInstore" class="checkbox-input"> <label for="footRemoveInstore" class="form-label" style="margin: 0;">本店卸甲續作</label>
+      </div>
+      <div class="checkbox-group"><input type="checkbox" id="footRemoveExternal" class="checkbox-input"> <label for="footRemoveExternal" class="form-label" style="margin: 0;">他店卸甲續作</label>
+      </div>
+      <div class="form-group"><label class="form-label">延甲（選填）</label> <select id="footExtension" class="select-input"> <option value="">不需要</option> <option value="1-5指">1-5指</option> <option value="6-10指">6-10指</option> </select>
+      </div>
+     </div>
+     <div class="alert-box">
+      <h4>溫馨提醒</h4>
+      <p>• 預約凝膠後勿自剪指甲，美甲師當天會幫您處理</p>
+      <p>• 造型複雜手繪、大鑽另計</p>
+      <p>• 他店難卸鑽、延甲視情況額外收費</p>
+     </div>
+     <div id="blindBoxOptions" style="display: none;">
+      <div class="form-group"><label class="form-label">避開色系</label>
+       <div class="checkbox-group" style="flex-wrap: wrap;"><label style="display: flex; align-items: center; gap: 5px;"> <input type="checkbox" value="紅" class="checkbox-input avoid-color"> <span>紅</span> </label> <label style="display: flex; align-items: center; gap: 5px;"> <input type="checkbox" value="橙" class="checkbox-input avoid-color"> <span>橙</span> </label> <label style="display: flex; align-items: center; gap: 5px;"> <input type="checkbox" value="黃" class="checkbox-input avoid-color"> <span>黃</span> </label> <label style="display: flex; align-items: center; gap: 5px;"> <input type="checkbox" value="綠" class="checkbox-input avoid-color"> <span>綠</span> </label> <label style="display: flex; align-items: center; gap: 5px;"> <input type="checkbox" value="藍" class="checkbox-input avoid-color"> <span>藍</span> </label> <label style="display: flex; align-items: center; gap: 5px;"> <input type="checkbox" value="紫" class="checkbox-input avoid-color"> <span>紫</span> </label> <label style="display: flex; align-items: center; gap: 5px;"> <input type="checkbox" value="灰" class="checkbox-input avoid-color"> <span>灰</span> </label> <label style="display: flex; align-items: center; gap: 5px;"> <input type="checkbox" value="黑" class="checkbox-input avoid-color"> <span>黑</span> </label> <label style="display: flex; align-items: center; gap: 5px;"> <input type="checkbox" value="白" class="checkbox-input avoid-color"> <span>白</span> </label>
+       </div>
+      </div>
+      <div class="form-group"><label class="form-label">喜歡的風格</label>
+       <div class="checkbox-group" style="flex-wrap: wrap;"><label style="display: flex; align-items: center; gap: 5px;"> <input type="checkbox" value="優雅" class="checkbox-input style-pref"> <span>優雅</span> </label> <label style="display: flex; align-items: center; gap: 5px;"> <input type="checkbox" value="可愛" class="checkbox-input style-pref"> <span>可愛</span> </label> <label style="display: flex; align-items: center; gap: 5px;"> <input type="checkbox" value="酷酷" class="checkbox-input style-pref"> <span>酷酷</span> </label> <label style="display: flex; align-items: center; gap: 5px;"> <input type="checkbox" value="都可以" class="checkbox-input style-pref"> <span>都可以</span> </label>
+       </div>
+      </div>
+      <div class="form-group"><label class="form-label">其他風格描述</label> <input type="text" id="styleOther" class="form-input" placeholder="請描述您想要的風格">
+      </div>
+     </div>
+     <div class="checkbox-group"><input type="checkbox" id="buyPackage" class="checkbox-input"> <label for="buyPackage" class="form-label" style="margin: 0;">購買包卡</label>
+     </div>
+     <div class="checkbox-group"><input type="checkbox" id="specialStore" class="checkbox-input"> <label for="specialStore" class="form-label" style="margin: 0;">學校或住家特約商店（需出示證件）</label>
+     </div>
+     <div class="checkbox-group"><input type="checkbox" id="homeService" class="checkbox-input"> <label for="homeService" class="form-label" style="margin: 0;">到府服務</label>
+     </div>
+     <div id="homeServiceOptions" style="display: none;">
+      <div class="form-group"><label class="form-label">到府地址</label> <input type="text" id="homeAddress" class="form-input" placeholder="請輸入完整地址">
+      </div>
+      <div class="alert-box">
+       <h4>到府服務說明</h4>
+       <p>• 到府需溝通好款式，素材依現場</p>
+       <p>• 到府加成收費標準</p>
+       <p>依店裡地址～客人指定地址 Google 機車導航路程計算</p>
+       <p>1～5分 $100｜6-10分 $200｜11-15分 $300⋯依此類推</p>
+      </div>
+     </div><button type="submit" class="submit-btn" id="submitBtn">送出預約</button>
+    </form>
+   </div><!-- 價目表 -->
+   <div id="pricing" class="page">
+    <h2 class="page-title">價目表</h2>
+    <div class="form-card">
+     <table class="price-table">
+      <thead>
+       <tr>
+        <th>項目</th>
+        <th>價格</th>
+        <th>時間</th>
+       </tr>
+      </thead>
+      <tbody>
+       <tr>
+        <td>單色</td>
+        <td id="priceSingle">$800</td>
+        <td>2小時</td>
+       </tr>
+       <tr>
+        <td>貓眼</td>
+        <td id="priceCatEye">$900</td>
+        <td>2小時</td>
+       </tr>
+       <tr>
+        <td>鏡面</td>
+        <td id="priceMirror">$1000</td>
+        <td>2小時</td>
+       </tr>
+       <tr>
+        <td>造型</td>
+        <td id="priceDesign">$1200 up</td>
+        <td>2.5小時</td>
+       </tr>
+       <tr>
+        <td colspan="3" style="background: #f8f8f8; font-weight: bold;">基礎保養</td>
+       </tr>
+       <tr>
+        <td>手部基礎保養<br><small>修型-修甘皮兩側硬皮-指緣油</small></td>
+        <td id="priceBasicHand">$500</td>
+        <td>1小時</td>
+       </tr>
+       <tr>
+        <td>足部基礎保養<br><small>修型-修甘皮兩側硬皮-指緣油</small></td>
+        <td id="priceBasicFoot">$600</td>
+        <td>1小時</td>
+       </tr>
+       <tr>
+        <td>足部加購去繭<br><small>浸泡海鹽-修型-修甘皮-兩側硬皮-去角質-後腳跟去繭-指緣油</small></td>
+        <td id="priceCallus">$300</td>
+        <td>0.5小時</td>
+       </tr>
+       <tr>
+        <td colspan="3" style="background: #f8f8f8; font-weight: bold;">卸甲服務</td>
+       </tr>
+       <tr>
+        <td>卸甲續作（本店）</td>
+        <td>$200</td>
+        <td>1小時</td>
+       </tr>
+       <tr>
+        <td>卸甲續作（他店）</td>
+        <td>$300</td>
+        <td>1小時</td>
+       </tr>
+       <tr>
+        <td>純卸甲（本店）<br><small>包含修型-順帶兩側硬皮-指緣油</small></td>
+        <td>$300</td>
+        <td>1小時</td>
+       </tr>
+       <tr>
+        <td>純卸甲（他店）<br><small>包含修型-順帶兩側硬皮-指緣油</small></td>
+        <td>$400</td>
+        <td>1小時</td>
+       </tr>
+       <tr>
+        <td colspan="3" style="background: #f8f8f8; font-weight: bold;">其他服務</td>
+       </tr>
+       <tr>
+        <td>甲片延長</td>
+        <td>$100/指</td>
+        <td>1小時</td>
+       </tr>
+       <tr>
+        <td>補甲</td>
+        <td>$80/指</td>
+        <td>1小時</td>
+       </tr>
+       <tr>
+        <td>到府服務</td>
+        <td>依距離計費</td>
+        <td>-</td>
+       </tr>
+      </tbody>
+     </table>
+    </div>
+   </div><!-- 優惠活動 -->
+   <div id="promotions" class="page">
+    <h2 class="page-title">優惠活動</h2>
+    <div class="info-section">
+     <h3>① 首次體驗優惠</h3>
+     <p>首次來店體驗享 9 折優惠</p>
+    </div>
+    <div class="info-section">
+     <h3>② 生日優惠</h3>
+     <p>生日當月來店享 85 折優惠</p>
+    </div>
+    <div class="info-section">
+     <h3>③ 推薦好友</h3>
+     <p>推薦好友首次來店，雙方各享 100 元折扣</p>
+    </div>
+   </div><!-- 預約須知 -->
+   <div id="notice" class="page">
+    <h2 class="page-title">預約須知</h2>
+    <div class="info-section">
+     <h3>服務說明</h3>
+     <p>✓ 可以攜伴</p>
+     <p>✓ 提供 WiFi</p>
+     <p>✓ 盡量提前 2-3 天預約</p>
+     <p>✓ 預約保留 15 分鐘（遲到店家有權更改或取消）</p>
+    </div>
+    <div class="info-section">
+     <h3>店家資訊</h3>
+     <p><strong>地址：</strong><span id="storeAddressDisplay">請在編輯面板設定地址</span></p>
+     <p><strong>停車資訊：</strong>汽車停旁邊停車場，騎樓可以停機車</p>
+    </div>
+   </div><!-- 我的會員 -->
+   <div id="member" class="page">
+    <h2 class="page-title">我的會員</h2>
+    <div class="form-card">
+     <div class="form-group"><label class="form-label">請輸入手機後六碼</label> <input type="tel" id="memberPhone" class="form-input" placeholder="請輸入後六碼" maxlength="6"> <button onclick="loadMemberData()" class="submit-btn" style="margin-top: 10px;">查詢</button>
+     </div>
+    </div>
+    <div id="memberInfo"></div>
+   </div><!-- 管理後台 -->
+   <div id="admin" class="page">
+    <h2 class="page-title">管理後台</h2>
+    <div class="form-card">
+     <h3 style="color: #84445f;">待審核預約</h3>
+     <div id="pendingAppointments"></div>
+    </div>
+    <div class="form-card">
+     <h3 style="color: #84445f;">所有預約記錄</h3>
+     <div id="allAppointments"></div>
+    </div>
+   </div>
+  </div><!-- 成功提示 Modal -->
+  <div id="successModal" class="modal">
+   <div class="modal-content">
+    <h3 class="modal-title">預約已送出！</h3>
+    <p class="modal-text" id="successMessage"></p><button onclick="copyMessage()" class="copy-btn">複製訊息</button> <button onclick="openInstagram()" class="copy-btn">開啟 Instagram</button> <button onclick="openLine()" class="copy-btn">開啟 LINE</button> <button onclick="closeModal()" class="close-modal-btn">關閉</button>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      store_name: '店家名',
+      instagram_url: 'https://instagram.com/',
+      line_url: 'https://line.me/',
+      store_address: '請在編輯面板設定地址',
+      price_single: '800',
+      price_cat_eye: '900',
+      price_mirror: '1000',
+      price_design: '1200',
+      price_basic_hand: '500',
+      price_basic_foot: '600',
+      price_callus: '300'
+    };
+
+    let allAppointments = [];
+    let currentCustomerData = null;
+
+    // 初始化 Data SDK
+    const dataHandler = {
+      onDataChanged(data) {
+        allAppointments = data;
+        updateTimeSlots();
+        if (document.getElementById('admin').classList.contains('active')) {
+          renderAdminAppointments();
+        }
+        if (document.getElementById('member').classList.contains('active')) {
+          const phoneInput = document.getElementById('memberPhone');
+          if (phoneInput.value.length === 6) {
+            loadMemberData();
+          }
+        }
+      }
+    };
+
+    async function initializeApp() {
+      const initResult = await window.dataSdk.init(dataHandler);
+      if (!initResult.isOk) {
+        console.error('初始化失敗');
+      }
+      generateTimeSlots();
+      setupEventListeners();
+    }
+
+    // 設定事件監聽器
+    function setupEventListeners() {
+      // 生日月份改變時更新日期
+      document.getElementById('birthMonth').addEventListener('change', function() {
+        const month = parseInt(this.value);
+        const daySelect = document.getElementById('birthDay');
+        daySelect.innerHTML = '<option value="">日期</option>';
+        
+        if (month) {
+          const daysInMonth = new Date(2024, month, 0).getDate();
+          for (let i = 1; i <= daysInMonth; i++) {
+            const option = document.createElement('option');
+            option.value = i;
+            option.textContent = i + '日';
+            daySelect.appendChild(option);
+          }
+        }
+      });
+
+      // 電話號碼輸入檢查
+      document.getElementById('phone').addEventListener('input', function() {
+        const phone = this.value;
+        if (phone.length === 10) {
+          checkExistingCustomer(phone);
+        } else if (phone.length < 10) {
+          document.getElementById('existingCustomerFields').style.display = 'none';
+          document.getElementById('newCustomerFields').style.display = 'block';
+        }
+      });
+
+      // 服務選項改變
+      document.querySelectorAll('input[name="handService"]').forEach(radio => {
+        radio.addEventListener('change', function() {
+          const isBlindBox = this.value === '盲盒';
+          document.getElementById('blindBoxOptions').style.display = isBlindBox ? 'block' : 'none';
+        });
+      });
+
+      document.querySelectorAll('input[name="footService"]').forEach(radio => {
+        radio.addEventListener('change', function() {
+          const isBlindBox = this.value === '盲盒';
+          if (isBlindBox && document.querySelector('input[name="handService"]:checked').value !== '盲盒') {
+            document.getElementById('blindBoxOptions').style.display = 'block';
+          }
+        });
+      });
+
+      // 到府服務選項
+      document.getElementById('homeService').addEventListener('change', function() {
+        document.getElementById('homeServiceOptions').style.display = this.checked ? 'block' : 'none';
+      });
+
+      // 預約日期改變
+      document.getElementById('appointmentDate').addEventListener('change', function() {
+        updateTimeSlots();
+      });
+
+      // 表單提交
+      document.getElementById('bookingForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        await submitBooking();
+      });
+    }
+
+    // 檢查現有客戶
+    function checkExistingCustomer(phone) {
+      const existing = allAppointments.find(apt => apt.phone === phone);
+      if (existing) {
+        currentCustomerData = existing;
+        document.getElementById('existingName').value = existing.name + 
+          (isBirthMonth(existing.birth_month) ? ' 🎂' : '') +
+          (existing.afraid_of_cats ? ' 🐱' : '');
+        document.getElementById('existingCustomerFields').style.display = 'block';
+        document.getElementById('newCustomerFields').style.display = 'none';
+      } else {
+        document.getElementById('existingCustomerFields').style.display = 'none';
+        document.getElementById('newCustomerFields').style.display = 'block';
+      }
+    }
+
+    // 檢查是否為生日月
+    function isBirthMonth(month) {
+      const currentMonth = new Date().getMonth() + 1;
+      return month === currentMonth;
+    }
+
+    // 生成時間段
+    function generateTimeSlots() {
+      const container = document.getElementById('timeSlots');
+      container.innerHTML = '';
+      
+      for (let hour = 9; hour < 26; hour++) {
+        const displayHour = hour >= 24 ? hour - 24 : hour;
+        const time = `${displayHour.toString().padStart(2, '0')}:00`;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'time-slot';
+        button.textContent = time;
+        button.dataset.time = time;
+        button.onclick = function() {
+          document.querySelectorAll('.time-slot').forEach(btn => btn.classList.remove('selected'));
+          this.classList.add('selected');
+        };
+        container.appendChild(button);
+      }
+    }
+
+    // 更新時間段可用性
+    function updateTimeSlots() {
+      const selectedDate = document.getElementById('appointmentDate').value;
+      if (!selectedDate) return;
+
+      const timeSlots = document.querySelectorAll('.time-slot');
+      timeSlots.forEach(slot => {
+        slot.disabled = false;
+        const time = slot.dataset.time;
+        
+        // 檢查該時段是否已被預約
+        const isBooked = allAppointments.some(apt => {
+          if (apt.appointment_date !== selectedDate) return false;
+          if (apt.status === 'rejected') return false;
+          
+          const aptStart = apt.appointment_time;
+          const aptEnd = apt.appointment_end_time;
+          
+          return time >= aptStart && time < aptEnd;
+        });
+        
+        if (isBooked) {
+          slot.disabled = true;
+        }
+      });
+    }
+
+    // 提交預約
+    async function submitBooking() {
+      const submitBtn = document.getElementById('submitBtn');
+      submitBtn.disabled = true;
+      submitBtn.textContent = '提交中...';
+
+      const phone = document.getElementById('phone').value;
+      const selectedTimeSlot = document.querySelector('.time-slot.selected');
+      
+      if (!selectedTimeSlot) {
+        alert('請選擇預約時間');
+        submitBtn.disabled = false;
+        submitBtn.textContent = '送出預約';
+        return;
+      }
+
+      // 計算預約時長
+      const handService = document.querySelector('input[name="handService"]:checked').value;
+      const footService = document.querySelector('input[name="footService"]:checked').value;
+      let duration = 0;
+      
+      if (handService !== '無') duration += 2;
+      if (footService !== '無') duration += 2;
+      if (document.getElementById('footAddCallus').checked) duration += 0.5;
+
+      const startTime = selectedTimeSlot.dataset.time;
+      const startHour = parseInt(startTime.split(':')[0]);
+      const endHour = startHour + Math.ceil(duration) + 0.5; // 加上30分鐘緩衝
+      const endTime = `${(endHour % 24).toString().padStart(2, '0')}:00`;
+
+      const appointmentData = {
+        phone: phone,
+        name: currentCustomerData ? currentCustomerData.name : document.getElementById('name').value,
+        instagram: currentCustomerData ? currentCustomerData.instagram : document.getElementById('instagram').value,
+        birth_month: currentCustomerData ? currentCustomerData.birth_month : parseInt(document.getElementById('birthMonth').value) || 0,
+        birth_day: currentCustomerData ? currentCustomerData.birth_day : parseInt(document.getElementById('birthDay').value) || 0,
+        afraid_of_cats: currentCustomerData ? currentCustomerData.afraid_of_cats : document.getElementById('afraidOfCats').checked,
+        appointment_date: document.getElementById('appointmentDate').value,
+        appointment_time: startTime,
+        appointment_end_time: endTime,
+        hand_service: handService,
+        hand_remove_old_instore: document.getElementById('handRemoveInstore').checked,
+        hand_remove_old_external: document.getElementById('handRemoveExternal').checked,
+        hand_extension: document.getElementById('handExtension').value,
+        hand_repair: document.getElementById('handRepair').value,
+        foot_service: footService,
+        foot_add_callus: document.getElementById('footAddCallus').checked,
+        foot_remove_old_instore: document.getElementById('footRemoveInstore').checked,
+        foot_remove_old_external: document.getElementById('footRemoveExternal').checked,
+        foot_extension: document.getElementById('footExtension').value,
+        is_blind_box: handService === '盲盒' || footService === '盲盒',
+        avoid_colors: Array.from(document.querySelectorAll('.avoid-color:checked')).map(cb => cb.value).join(','),
+        style_preference: Array.from(document.querySelectorAll('.style-pref:checked')).map(cb => cb.value).join(','),
+        style_other: document.getElementById('styleOther').value,
+        buy_package: document.getElementById('buyPackage').checked,
+        special_store: document.getElementById('specialStore').checked,
+        home_service: document.getElementById('homeService').checked,
+        home_address: document.getElementById('homeAddress').value,
+        status: 'pending',
+        created_at: new Date().toISOString(),
+        package_remaining: 0,
+        deposit_balance: 0
+      };
+
+      const result = await window.dataSdk.create(appointmentData);
+      
+      if (result.isOk) {
+        showSuccessModal(appointmentData);
+        document.getElementById('bookingForm').reset();
+        document.querySelectorAll('.time-slot').forEach(slot => slot.classList.remove('selected'));
+      } else {
+        alert('預約失敗，請稍後再試');
+      }
+
+      submitBtn.disabled = false;
+      submitBtn.textContent = '送出預約';
+    }
+
+    // 顯示成功訊息
+    function showSuccessModal(data) {
+      const message = `已送出預約待審核
+
+預約資訊：
+姓名：${data.name}
+電話：${data.phone}
+日期：${data.appointment_date}
+時間：${data.appointment_time}
+手部：${data.hand_service}
+足部：${data.foot_service}
+
+請等待店家確認，謝謝！`;
+
+      document.getElementById('successMessage').textContent = message;
+      document.getElementById('successModal').classList.add('active');
+    }
+
+    function copyMessage() {
+      const message = document.getElementById('successMessage').textContent;
+      navigator.clipboard.writeText(message);
+      alert('訊息已複製！');
+    }
+
+    function openInstagram() {
+      const url = window.elementSdk?.config?.instagram_url || defaultConfig.instagram_url;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function openLine() {
+      const url = window.elementSdk?.config?.line_url || defaultConfig.line_url;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function closeModal() {
+      document.getElementById('successModal').classList.remove('active');
+    }
+
+    // 會員查詢
+    function loadMemberData() {
+      const lastSix = document.getElementById('memberPhone').value;
+      if (lastSix.length !== 6) {
+        alert('請輸入完整的六位數字');
+        return;
+      }
+
+      const memberAppointments = allAppointments.filter(apt => 
+        apt.phone.slice(-6) === lastSix
+      );
+
+      if (memberAppointments.length === 0) {
+        document.getElementById('memberInfo').innerHTML = '<p style="color: white; text-align: center;">找不到預約記錄</p>';
+        return;
+      }
+
+      let html = '<div class="appointment-list">';
+      memberAppointments.forEach(apt => {
+        const statusText = apt.status === 'pending' ? '待審核' : 
+                          apt.status === 'approved' ? '已確認' : '已取消';
+        const statusClass = 'status-' + apt.status;
+        
+        html += `
+          <div class="appointment-item">
+            <h4>${apt.name} <span class="status-badge ${statusClass}">${statusText}</span></h4>
+            <div class="appointment-detail">📅 ${apt.appointment_date} ${apt.appointment_time}</div>
+            <div class="appointment-detail">✋ 手部：${apt.hand_service}</div>
+            <div class="appointment-detail">🦶 足部：${apt.foot_service}</div>
+            ${apt.status === 'pending' || apt.status === 'approved' ? `
+              <button onclick="cancelAppointment('${apt.__backendId}')" class="action-btn cancel-btn">取消預約</button>
+            ` : ''}
+          </div>
+        `;
+      });
+      html += '</div>';
+      
+      document.getElementById('memberInfo').innerHTML = html;
+    }
+
+    async function cancelAppointment(id) {
+      const apt = allAppointments.find(a => a.__backendId === id);
+      if (!apt) return;
+
+      if (!confirm('確定要取消此預約嗎？')) return;
+
+      apt.status = 'rejected';
+      const result = await window.dataSdk.update(apt);
+      
+      if (result.isOk) {
+        alert('預約已取消');
+        loadMemberData();
+      } else {
+        alert('取消失敗，請稍後再試');
+      }
+    }
+
+    // 後台管理
+    function renderAdminAppointments() {
+      const pending = allAppointments.filter(apt => apt.status === 'pending');
+      const all = allAppointments.filter(apt => apt.status !== 'pending');
+
+      // 待審核
+      let pendingHtml = '';
+      if (pending.length === 0) {
+        pendingHtml = '<p style="text-align: center; color: #999;">目前沒有待審核的預約</p>';
+      } else {
+        pending.forEach(apt => {
+          pendingHtml += `
+            <div class="appointment-item">
+              <h4>${apt.name} ${isBirthMonth(apt.birth_month) ? '🎂' : ''} ${apt.afraid_of_cats ? '🐱' : ''}</h4>
+              <div class="appointment-detail">📞 ${apt.phone}</div>
+              <div class="appointment-detail">📅 ${apt.appointment_date} ${apt.appointment_time}</div>
+              <div class="appointment-detail">✋ 手部：${apt.hand_service}</div>
+              <div class="appointment-detail">🦶 足部：${apt.foot_service}</div>
+              ${apt.home_service ? `<div class="appointment-detail">🏠 到府：${apt.home_address}</div>` : ''}
+              <div class="action-buttons">
+                <button onclick="approveAppointment('${apt.__backendId}')" class="action-btn approve-btn">通過</button>
+                <button onclick="rejectAppointment('${apt.__backendId}')" class="action-btn reject-btn">拒絕</button>
+              </div>
+            </div>
+          `;
+        });
+      }
+      document.getElementById('pendingAppointments').innerHTML = pendingHtml;
+
+      // 所有記錄
+      let allHtml = '';
+      if (all.length === 0) {
+        allHtml = '<p style="text-align: center; color: #999;">目前沒有預約記錄</p>';
+      } else {
+        all.forEach(apt => {
+          const statusText = apt.status === 'approved' ? '已確認' : '已取消';
+          const statusClass = 'status-' + apt.status;
+          
+          allHtml += `
+            <div class="appointment-item">
+              <h4>${apt.name} <span class="status-badge ${statusClass}">${statusText}</span></h4>
+              <div class="appointment-detail">📞 ${apt.phone}</div>
+              <div class="appointment-detail">📅 ${apt.appointment_date} ${apt.appointment_time}</div>
+              <div class="appointment-detail">✋ 手部：${apt.hand_service}</div>
+              <div class="appointment-detail">🦶 足部：${apt.foot_service}</div>
+            </div>
+          `;
+        });
+      }
+      document.getElementById('allAppointments').innerHTML = allHtml;
+    }
+
+    async function approveAppointment(id) {
+      const apt = allAppointments.find(a => a.__backendId === id);
+      if (!apt) return;
+
+      apt.status = 'approved';
+      const result = await window.dataSdk.update(apt);
+      
+      if (result.isOk) {
+        alert('預約已通過');
+        renderAdminAppointments();
+      } else {
+        alert('操作失敗');
+      }
+    }
+
+    async function rejectAppointment(id) {
+      const apt = allAppointments.find(a => a.__backendId === id);
+      if (!apt) return;
+
+      apt.status = 'rejected';
+      const result = await window.dataSdk.update(apt);
+      
+      if (result.isOk) {
+        alert('預約已拒絕');
+        renderAdminAppointments();
+      } else {
+        alert('操作失敗');
+      }
+    }
+
+    // 導覽
+    function navigateTo(pageId) {
+      document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+      
+      document.getElementById(pageId).classList.add('active');
+      event.target.classList.add('active');
+
+      if (pageId === 'admin') {
+        renderAdminAppointments();
+      }
+    }
+
+    // Element SDK 配置
+    async function onConfigChange(config) {
+      document.getElementById('storeNameDisplay').textContent = config.store_name || defaultConfig.store_name;
+      document.getElementById('storeAddressDisplay').textContent = config.store_address || defaultConfig.store_address;
+      
+      const igLink = document.getElementById('igLink');
+      igLink.href = config.instagram_url || defaultConfig.instagram_url;
+      
+      const lineLink = document.getElementById('lineLink');
+      lineLink.href = config.line_url || defaultConfig.line_url;
+
+      document.getElementById('priceSingle').textContent = '$' + (config.price_single || defaultConfig.price_single);
+      document.getElementById('priceCatEye').textContent = '$' + (config.price_cat_eye || defaultConfig.price_cat_eye);
+      document.getElementById('priceMirror').textContent = '$' + (config.price_mirror || defaultConfig.price_mirror);
+      document.getElementById('priceDesign').textContent = '$' + (config.price_design || defaultConfig.price_design) + ' up';
+      document.getElementById('priceBasicHand').textContent = '$' + (config.price_basic_hand || defaultConfig.price_basic_hand);
+      document.getElementById('priceBasicFoot').textContent = '$' + (config.price_basic_foot || defaultConfig.price_basic_foot);
+      document.getElementById('priceCallus').textContent = '$' + (config.price_callus || defaultConfig.price_callus);
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities: (config) => ({
+          recolorables: [],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ['store_name', config.store_name || defaultConfig.store_name],
+          ['instagram_url', config.instagram_url || defaultConfig.instagram_url],
+          ['line_url', config.line_url || defaultConfig.line_url],
+          ['store_address', config.store_address || defaultConfig.store_address],
+          ['price_single', config.price_single || defaultConfig.price_single],
+          ['price_cat_eye', config.price_cat_eye || defaultConfig.price_cat_eye],
+          ['price_mirror', config.price_mirror || defaultConfig.price_mirror],
+          ['price_design', config.price_design || defaultConfig.price_design],
+          ['price_basic_hand', config.price_basic_hand || defaultConfig.price_basic_hand],
+          ['price_basic_foot', config.price_basic_foot || defaultConfig.price_basic_foot],
+          ['price_callus', config.price_callus || defaultConfig.price_callus]
+        ])
+      });
+    }
+
+    // 初始化應用
+    initializeApp();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9ab5df1e579cf1fa',t:'MTc2NTI5NzY2NC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
